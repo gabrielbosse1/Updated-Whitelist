@@ -21,8 +21,8 @@ trap 'rm -f "$LOG"' EXIT
 gradle="$1"
 shift
 set -- "$gradle" \
-    -Dorg.gradle.internal.repository.max.retries=8 \
-    -Dorg.gradle.internal.repository.initial.backoff=2000 \
+    -Dorg.gradle.internal.repository.max.retries=20 \
+    -Dorg.gradle.internal.repository.initial.backoff=3000 \
     "$@"
 
 ATTEMPTS=5
