@@ -118,7 +118,7 @@ publishMods {
         // api-version); widen `end` when the plugin is verified on newer servers.
         minecraftVersionRange {
             start = "1.18"
-            end = "26.3"
+            end = "26.4"
         }
     }
 }

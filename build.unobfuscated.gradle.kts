@@ -6,7 +6,13 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 // the game ships with Mojang names, so this uses the non-remapping Loom variant.
 plugins {
     id("dev.kikugie.stonecutter")
-    id("net.fabricmc.fabric-loom") version "1.17.17" // non-remapping variant
+    // Non-remapping variant. Must be a Loom recent enough to parse the 26.x launcher
+    // metadata: since 26.4 those JSONs carry libraries with a "-mojang" version suffix
+    // (e.g. lz4-java:1.12.1-mojang), which the 1.17 line cannot parse ("Failed to setup
+    // Minecraft ... NumberFormatException: For input string: 3-mojang"). 1.19.x is
+    // the newest line that still resolves on our Kotlin: Loom 1.20 requires Gradle 9.9,
+    // which can no longer resolve kotlin-gradle-plugin 2.4.10.
+    id("net.fabricmc.fabric-loom") version "1.19.7"
     // Kotlin 2.0 can't run on JDK 25 (it fails to parse the "25.x" version string),
     // and building 26+ requires JDK 25. This node is non-remapping, so a newer
     // Kotlin here has no metadata-remap impact on the yarn nodes.
@@ -49,8 +55,16 @@ val u = when (mcVersion) {
         fapi = "0.161.0+26.3",
         flk = "1.14.2+kotlin.2.4.21",
         runtimeJava = 25,
-        depends = ">=26.3 <27",
+        // 26.4 is its own anchor, so this jar's band stops before it.
+        depends = ">=26.3 <26.4",
         gameVersions = listOf("26.3"),
+    )
+    "26.4" -> Unobf(
+        fapi = "0.169.3+26.4",
+        flk = "1.14.4+kotlin.2.5.0",
+        runtimeJava = 25,
+        depends = ">=26.4 <27",
+        gameVersions = listOf("26.4"),
     )
     else -> error("Unconfigured Minecraft version: $mcVersion")
 }

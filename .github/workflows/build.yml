@@ -4,6 +4,10 @@ on:
     branches: [master]
   pull_request:
 
+# Every Gradle invocation goes through scripts/gradle-retry.sh: shared runners get
+# HTTP 429s from Maven Central during cold dependency resolution, and one retry
+# clears them (see that script).
+#
 # Pushing a PR branch fires both push and pull_request; scope + cancel to dedupe.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -23,7 +27,7 @@ jobs:
           distribution: temurin
       - uses: gradle/actions/setup-gradle@v4
       - name: build (all yarn versions + unit + gametests)
-        run: ./gradlew build --stacktrace
+        run: ./scripts/gradle-retry.sh ./gradlew build --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: jars
@@ -41,7 +45,7 @@ jobs:
           distribution: temurin
       - uses: gradle/actions/setup-gradle@v4
       - name: build 26.x (+ unit tests)
-        run: ./gradlew :26.1.2:build :26.2:build :26.3:build --stacktrace
+        run: ./scripts/gradle-retry.sh ./gradlew :26.1.2:build :26.2:build :26.3:build :26.4:build --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: jars-unobfuscated
@@ -60,7 +64,7 @@ jobs:
           distribution: temurin
       - uses: gradle/actions/setup-gradle@v4
       - name: build plugin (shaded jar + unit/MockBukkit tests)
-        run: ./gradlew -p plugin build --stacktrace
+        run: ./scripts/gradle-retry.sh ./gradlew -p plugin build --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: plugin-jar
@@ -78,6 +82,9 @@ jobs:
     name: test ${{ matrix.loader }} ${{ matrix.mc }}
     strategy:
       fail-fast: false
+      # Bounded so the cells don't all cold-resolve the same artifacts at once
+      # (Maven Central answers 429 to that burst; see scripts/gradle-retry.sh).
+      max-parallel: 8
       matrix:
         include:
           - { loader: fabric, mc: "1.18.2", java: 21, task: ":1.18.2:build" }
@@ -88,11 +95,12 @@ jobs:
           - { loader: fabric, mc: "26.1.2", java: 25, task: ":26.1.2:build" }
           - { loader: fabric, mc: "26.2", java: 25, task: ":26.2:build" }
           - { loader: fabric, mc: "26.3", java: 25, task: ":26.3:build" }
-          - { loader: bukkit, mc: "1.18-26.3", java: 21, task: "-p plugin build" }
-          - { loader: spigot, mc: "1.18-26.3", java: 21, task: "-p plugin build" }
-          - { loader: paper, mc: "1.18-26.3", java: 21, task: "-p plugin build" }
-          - { loader: purpur, mc: "1.18-26.3", java: 21, task: "-p plugin build" }
-          - { loader: folia, mc: "1.18-26.3", java: 21, task: "-p plugin build" }
+          - { loader: fabric, mc: "26.4", java: 25, task: ":26.4:build" }
+          - { loader: bukkit, mc: "1.18-26.4", java: 21, task: "-p plugin build" }
+          - { loader: spigot, mc: "1.18-26.4", java: 21, task: "-p plugin build" }
+          - { loader: paper, mc: "1.18-26.4", java: 21, task: "-p plugin build" }
+          - { loader: purpur, mc: "1.18-26.4", java: 21, task: "-p plugin build" }
+          - { loader: folia, mc: "1.18-26.4", java: 21, task: "-p plugin build" }
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -102,7 +110,7 @@ jobs:
           distribution: temurin
       - uses: gradle/actions/setup-gradle@v4
       - name: test ${{ matrix.loader }} ${{ matrix.mc }}
-        run: ./gradlew ${{ matrix.task }} --stacktrace
+        run: ./scripts/gradle-retry.sh ./gradlew ${{ matrix.task }} --stacktrace
 
   # Real-server smoke tests per mod loader: boot each server flavor with the
   # shaded plugin jar and verify the plugin enables and its whitelist commands
@@ -113,15 +121,16 @@ jobs:
     name: smoke ${{ matrix.loader }} ${{ matrix.mc }}
     strategy:
       fail-fast: false
+      max-parallel: 4
       matrix:
         include:
           - { loader: paper, mc: "1.18.2", java: 21 }
           - { loader: paper, mc: "1.21.11", java: 21 }
-          - { loader: paper, mc: "26.3", java: 25 }
+          - { loader: paper, mc: "26.4", java: 25 }
           - { loader: purpur, mc: "1.21.11", java: 21 }
-          - { loader: purpur, mc: "26.3", java: 25 }
-          - { loader: folia, mc: "26.2", java: 25 } # no 26.3 Folia build yet
-          - { loader: spigot, mc: "26.3", java: 25 }
+          - { loader: purpur, mc: "26.4", java: 25 }
+          - { loader: folia, mc: "26.3", java: 25 } # no 26.4 Folia build yet
+          - { loader: spigot, mc: "26.4", java: 25 }
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -131,7 +140,7 @@ jobs:
           distribution: temurin
       - uses: gradle/actions/setup-gradle@v4
       - name: build plugin jar
-        run: ./gradlew -p plugin shadowJar --stacktrace
+        run: ./scripts/gradle-retry.sh ./gradlew -p plugin shadowJar --stacktrace
       - name: boot ${{ matrix.loader }} ${{ matrix.mc }} with the plugin
         run: ./scripts/smoke-server.sh ${{ matrix.loader }} ${{ matrix.mc }}
       - name: upload server logs

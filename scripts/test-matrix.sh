@@ -17,8 +17,8 @@
 set -u
 cd "$(dirname "$0")/.."
 
-FABRIC_VERSIONS=(1.18.2 1.19.4 1.20.1 1.20.6 1.21.10 26.1.2 26.2 26.3)
-FABRIC_26=(26.1.2 26.2 26.3)
+FABRIC_VERSIONS=(1.18.2 1.19.4 1.20.1 1.20.6 1.21.10 26.1.2 26.2 26.3 26.4)
+FABRIC_26=(26.1.2 26.2 26.3 26.4)
 PLUGIN_LOADERS=(bukkit spigot paper purpur folia)
 
 java_major() {
@@ -59,7 +59,7 @@ for mc in "${FABRIC_VERSIONS[@]}"; do
 done
 
 for loader in "${PLUGIN_LOADERS[@]}"; do
-    run_cell "$loader" "1.18-26.3" -p plugin build
+    run_cell "$loader" "1.18-26.4" -p plugin build
 done
 
 printf '\n================ test matrix summary ================\n'
