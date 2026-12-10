@@ -21,7 +21,9 @@ class PlayerSuggestionProvider : SuggestionProvider<ServerCommandSource> {
     ): CompletableFuture<Suggestions> {
         val source = context.source
         //? if >=1.22 {
-        /*val playerNames = source.onlinePlayerNames*/
+        /*// 26.4 dropped CommandSourceStack#getOnlinePlayerNames; the player list is
+        // the same data and stable across the whole 26.x line.
+        val playerNames = source.server.playerList.players.map { it.gameProfile.name }*/
         //?} else {
         val playerNames = source.playerNames
         //?}

@@ -19,7 +19,7 @@ class LoaderSupportTest {
     @Test
     fun `bukkit and spigot accept the manifest at the 1_18 api floor`() {
         // Bukkit/Spigot 1.18+ refuse plugins declaring a newer api-version, so the
-        // floor that makes the jar span 1.18 → 26.3 must not drift upward.
+        // floor that makes the jar span 1.18 → 26.4 must not drift upward.
         assertTrue(
             pluginYml.contains("api-version: '1.18'"),
             "plugin.yml must declare api-version '1.18' (the bukkit/spigot 1.18+ floor)",

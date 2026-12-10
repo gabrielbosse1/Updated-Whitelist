@@ -8,7 +8,7 @@ It's a simple whitelist system based on usernames, available as a Fabric mod and
 
 - **Whitelist based on usernames:** The whitelist system is based on usernames, not UUIDs. Names are case-sensitive — `Steve` and `steve` are treated as different players.
 - **Database storage:** You can choose between storing the whitelist data in a JSON file or a MySQL database.
-- **Supported versions:** Minecraft **1.18 → 26.3** on Fabric — one jar per version band.
+- **Supported versions:** Minecraft **1.18 → 26.4** on Fabric — one jar per version band.
 - **ModMenu screen (client, 1.21.x):** With ModMenu installed, a minimal config screen lets you toggle the whitelist — handy when you open a singleplayer world to LAN.
 
 ## Server plugin (Bukkit/Spigot/Paper/Purpur/Folia)
@@ -21,7 +21,7 @@ case-sensitive, username-based rules, and needs no client mod.
 - **Commands:** `/simplewhitelist add|remove|list|on|off` with aliases `swl`, `swh`,
   `swhitelist`; permission `simplewhitelist.command` (default: op — grant it via any
   permissions plugin, e.g. LuckPerms).
-- **Supported versions:** Minecraft **1.18 → 26.3** (Java 17+ servers) — one jar, thanks
+- **Supported versions:** Minecraft **1.18 → 26.4** (Java 17+ servers) — one jar, thanks
   to the stable Bukkit API.
 - **Build locally:** `./gradlew -p plugin build` → `plugin/build/libs/*.jar`.
 - **Try it on a real server:** `./gradlew -p plugin runServer` (override the version with
@@ -44,8 +44,8 @@ Optional (mod):
 
 ## Installation
 
-**Download the ready jar for the newest Minecraft version (26.3):**
-[`simple-whitelist-1.0.4+mc26.3.jar`](https://github.com/gabrielbosse1/Updated-Whitelist/releases/download/v1.0.4/simple-whitelist-1.0.4+mc26.3.jar)
+**Download the ready jar for the newest Minecraft version (26.4):**
+[`simple-whitelist-1.0.5+mc26.4.jar`](https://github.com/gabrielbosse1/Updated-Whitelist/releases/download/v1.0.5/simple-whitelist-1.0.5+mc26.4.jar)
 — jars for every other supported Minecraft version (the `+mc<version>` files) and the
 Bukkit plugin jar are on the [Releases page](https://github.com/gabrielbosse1/Updated-Whitelist/releases).
 Pick the jar matching your server's version, then drop it into your `mods` folder (mod) or
@@ -53,14 +53,15 @@ Pick the jar matching your server's version, then drop it into your `mods` folde
 
 | Your server runs | Grab this jar |
 |---|---|
-| 26.3 | `simple-whitelist-1.0.4+mc26.3.jar` |
-| 26.2 | `simple-whitelist-1.0.4+mc26.2.jar` |
-| 26.1.x | `simple-whitelist-1.0.4+mc26.1.2.jar` |
-| 1.21.x (incl. 1.21.11) | `simple-whitelist-1.0.4+mc1.21.10.jar` |
-| 1.20.5 – 1.20.6 | `simple-whitelist-1.0.4+mc1.20.6.jar` |
-| 1.20 – 1.20.4 | `simple-whitelist-1.0.4+mc1.20.1.jar` |
-| 1.19.x | `simple-whitelist-1.0.4+mc1.19.4.jar` |
-| 1.18.x | `simple-whitelist-1.0.4+mc1.18.2.jar` |
+| 26.4 | `simple-whitelist-1.0.5+mc26.4.jar` |
+| 26.3 | `simple-whitelist-1.0.5+mc26.3.jar` |
+| 26.2 | `simple-whitelist-1.0.5+mc26.2.jar` |
+| 26.1.x | `simple-whitelist-1.0.5+mc26.1.2.jar` |
+| 1.21.x (incl. 1.21.11) | `simple-whitelist-1.0.5+mc1.21.10.jar` |
+| 1.20.5 – 1.20.6 | `simple-whitelist-1.0.5+mc1.20.6.jar` |
+| 1.20 – 1.20.4 | `simple-whitelist-1.0.5+mc1.20.1.jar` |
+| 1.19.x | `simple-whitelist-1.0.5+mc1.19.4.jar` |
+| 1.18.x | `simple-whitelist-1.0.5+mc1.18.2.jar` |
 
 Or build from source — `./gradlew build` for the mod, `./gradlew -p plugin build` for the
 plugin.
@@ -104,10 +105,12 @@ The default configuration file is `config\SimpleWhitelist\config.json`:
 Every supported Minecraft version and mod loader has its own test cell:
 
 - **Fabric mod, each game version:** `./gradlew build` — unit tests run on every
-  version node (1.18.2, 1.19.4, 1.20.1, 1.20.6, 1.21.10, 26.1.2, 26.2, 26.3), and
+  version node (1.18.2, 1.19.4, 1.20.1, 1.20.6, 1.21.10, 26.1.2, 26.2, 26.3, 26.4), and
   in-game gametests (booted server) additionally run on the anchors that support
   the gametest harness. The 26.x nodes need JDK 25+ — they are only registered
-  when the running JDK can build them.
+  when the running JDK can build them. They are built with Loom 1.19.7 on Gradle
+  9.8: since 26.4 the launcher metadata ships libraries versioned like
+  `1.12.1-mojang`, which the 1.17 Loom line cannot parse.
 - **Bukkit/Spigot/Paper/Purpur/Folia:** `./gradlew -p plugin build` — unit +
   MockBukkit tests, including the per-loader manifest contract
   (`LoaderSupportTest`).
@@ -115,7 +118,7 @@ Every supported Minecraft version and mod loader has its own test cell:
   that server with the shaded plugin jar and verifies in-server that the plugin
   enables and `swl add/remove/list` behave (including case sensitivity). CI runs
   a smoke cell per loader across the version range (Folia currently tops out at
-  26.2; the `bukkit` loader has no 1.18+ server to boot — upstream stopped at
+  26.3; the `bukkit` loader has no 1.18+ server to boot — upstream stopped at
   1.12 — so it is covered by the shared Bukkit-API suite).
 - **Whole matrix at once:** `./scripts/test-matrix.sh` runs every
   (Minecraft version × loader) cell and prints a pass/fail table; CI runs the
